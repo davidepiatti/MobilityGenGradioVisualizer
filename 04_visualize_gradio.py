@@ -22,11 +22,19 @@ import glob
 import os
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--input_dir", type=str, default="~/MobilityGenData/replays")
+parser.add_argument(
+    "--input_dir",
+    type=str,
+    default=r"C:\Users\david\Desktop\Uni-Cor\TESI\STEPS\STEP1_IsaacSim_MGSDG\data\replay_pinhole_90deg-payload\replay_pinhole_90deg-payload"
+)
 args = parser.parse_args()
 
 directory = os.path.expanduser(args.input_dir)
-recording_names = [os.path.basename(path) for path in glob.glob(os.path.join(directory, "*"))]
+recording_names = [
+    os.path.basename(path)
+    for path in glob.glob(os.path.join(directory, "*"))
+    if os.path.isdir(path)
+]
 
 class Context:
     def __init__(self, recording_name: str):
@@ -106,7 +114,7 @@ with gr.Blocks(title="MobilityGen - Data Explorer", fill_height=True) as demo:
                         right_rgb = gr.Image(show_label=False)
                         right_depth = gr.Image(show_label=False)
                 with gr.Row():
-                    slider = gr.Slider(label="Timestep", minimum=0, maximum=0, step=1)
+                    slider = gr.Slider(label="Timestep", minimum=0, maximum=1, step=1)
 
                 update_widgets = [map_plot, left_rgb, left_depth, right_rgb, right_depth]
 
