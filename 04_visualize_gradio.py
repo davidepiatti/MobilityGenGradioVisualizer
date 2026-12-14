@@ -77,12 +77,25 @@ class Context:
 
     def update(self, index: int):
         state_dict = self.reader.read_state_dict(index=int(index))
-        return [
-            self.get_map_plot(index),
-            state_dict['robot.front_camera.left.rgb_image'],
-            np.clip(1.0 / state_dict['robot.front_camera.left.depth_image'], 0., 1.),
-            state_dict['robot.front_camera.right.rgb_image'],
-            np.clip(1.0 / state_dict['robot.front_camera.right.depth_image'], 0., 1.)
+        return [    
+                # Map
+                self.get_map_plot(index),
+
+                # Left camera
+                state_dict['robot.front_camera.left.rgb_image'],
+                np.clip(
+                    1.0 / state_dict['robot.front_camera.left.depth_image'],
+                    0., 1.
+                ),
+                state_dict['robot.front_camera.left.normals_image_png'],
+
+                # Right camera
+                state_dict['robot.front_camera.right.rgb_image'],
+                np.clip(
+                    1.0 / state_dict['robot.front_camera.right.depth_image'],
+                    0., 1.
+                ),
+                state_dict['robot.front_camera.right.normals_image_png']
         ]
 
 
@@ -93,6 +106,7 @@ def update_recording(name: str):
     context = Context(name)
     main = context.update(index=0)
     slider = gr.Slider(value=0, minimum=0, maximum=len(context.reader) - 1, step=1)
+    #slider = gr.Slider(value=0, minimum=0, maximum=max(1, len(context.reader) - 1), step=1, label="Timestep")
     return main + [slider]
 
 
@@ -101,25 +115,64 @@ def update_step(index: int):
 
     
 with gr.Blocks(title="MobilityGen - Data Explorer", fill_height=True) as demo:
+
     with gr.Column(scale=2):
+
         with gr.Row(equal_height=False):
-            recording_selector = gr.Radio(label=f"{os.path.realpath(args.input_dir)}", choices=recording_names, scale=2)
+
+            recording_selector = gr.Radio(
+                label=f"{os.path.realpath(args.input_dir)}",
+                choices=recording_names,
+                scale=2
+            )
+
             with gr.Column(scale=7):
-                with gr.Row(equal_height=True):
+
+                with gr.Row(equal_height=False):
+
                     map_plot = gr.Plot(scale=2, show_label=False)
+
                     with gr.Column(scale=1):
-                        left_rgb = gr.Image(show_label=False)
-                        left_depth = gr.Image(show_label=False)
+                        left_rgb = gr.Image(label="Left RGB")
+                        left_depth = gr.Image(label="Left Depth")
+                        left_normals = gr.Image(label="Left Normals")
+
                     with gr.Column(scale=1):
-                        right_rgb = gr.Image(show_label=False)
-                        right_depth = gr.Image(show_label=False)
+                        right_rgb = gr.Image(label="Right RGB")
+                        right_depth = gr.Image(label="Right Depth")
+                        right_normals = gr.Image(label="Right Normals")
+
                 with gr.Row():
-                    slider = gr.Slider(label="Timestep", minimum=0, maximum=1, step=1)
+                    slider = gr.Slider(
+                        label="Timestep",
+                        minimum=0,
+                        maximum=1,
+                        value=0,
+                        step=1
+                    )
 
-                update_widgets = [map_plot, left_rgb, left_depth, right_rgb, right_depth]
+                update_widgets = [
+                    map_plot,
+                    left_rgb,
+                    left_depth,
+                    left_normals,
+                    right_rgb,
+                    right_depth,
+                    right_normals
+                ]
 
-                recording_selector.change(update_recording, recording_selector, update_widgets + [slider])
-                slider.change(update_step, slider, update_widgets, show_progress=False)
+                recording_selector.change(
+                    update_recording,
+                    recording_selector,
+                    update_widgets + [slider]
+                )
+
+                slider.change(
+                    update_step,
+                    slider,
+                    update_widgets,
+                    show_progress=False
+                )
 
 if __name__ == "__main__":
     demo.launch()

@@ -53,11 +53,14 @@ class Reader:
         self.segmentation_folders = glob.glob(os.path.join(self.recording_path, "state", "segmentation", "*"))
         self.depth_folders = glob.glob(os.path.join(self.recording_path, "state", "depth", "*"))
         self.normals_folders = glob.glob(os.path.join(self.recording_path, "state", "normals", "*"))
+        self.normals_png_forlders = glob.glob(os.path.join(self.recording_path, "state", "normals_png", "*"))
 
         self.rgb_names = [os.path.basename(folder) for folder in self.rgb_folders]
         self.segmentation_names = [os.path.basename(folder) for folder in self.segmentation_folders]
         self.depth_names = [os.path.basename(folder) for folder in self.depth_folders]
         self.normals_names = [os.path.basename(folder) for folder in self.normals_folders]
+        self.normals_png_names = [os.path.basename(folder) for folder in self.normals_png_forlders]
+                
 
     def read_config(self) -> Config:
         with open(os.path.join(self.recording_path, "config.json"), 'r') as f:
@@ -91,6 +94,11 @@ class Reader:
         )
         return data
 
+    def read_normals_png(self, name: str, index: int):
+        step = self.steps[index]
+        image = PIL.Image.open(os.path.join(self.recording_path, "state", "normals_png", name, f"{step:08d}.png"))
+        return image
+
     def read_state_dict_segmentation(self, index: int):
         segmentation_dict = OrderedDict()
         for name in self.segmentation_names:
@@ -118,6 +126,13 @@ class Reader:
             normals_dict[name] = data
         return normals_dict
 
+    def read_state_dict_normals_png(self, index: int):
+        normals_dict = OrderedDict()
+        for name in self.normals_png_names:
+            data = self.read_normals_png(name, index)
+            normals_dict[f"{name}_png"] = data
+        return normals_dict
+
     def read_state_dict_common(self, index: int):
         step = self.steps[index]
         state_dict = np.load(os.path.join(self.recording_path, "state", "common", f"{step:08d}.npy"), allow_pickle=True).item()
@@ -130,6 +145,7 @@ class Reader:
         segmentation_dict = self.read_state_dict_segmentation(index)
         depth_dict = self.read_state_dict_depth(index)
         normals_dict = self.read_state_dict_normals(index)
+        normals_png_dict = self.read_state_dict_normals_png(index)
 
         full_dict = OrderedDict()
         full_dict.update(state_dict)
@@ -137,6 +153,7 @@ class Reader:
         full_dict.update(segmentation_dict)
         full_dict.update(depth_dict)
         full_dict.update(normals_dict)
+        full_dict.update(normals_png_dict)
 
         return full_dict
     
