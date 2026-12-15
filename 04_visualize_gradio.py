@@ -41,7 +41,7 @@ parser.add_argument(
     type=str,
 
     # index 0 => uniform lighting data visualization
-    # index 1 => neven lighting path path
+    # index 1 => unneven lighting data visualization
     default=paths[0].as_posix()
 )
 
