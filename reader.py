@@ -142,7 +142,7 @@ class Reader:
 
         state_dict = self.read_state_dict_common(index)
         rgb_dict = self.read_state_dict_rgb(index)
-        segmentation_dict = self.read_state_dict_segmentation(index)
+        #segmentation_dict = self.read_state_dict_segmentation(index)
         depth_dict = self.read_state_dict_depth(index)
         normals_dict = self.read_state_dict_normals(index)
         normals_png_dict = self.read_state_dict_normals_png(index)
@@ -150,7 +150,7 @@ class Reader:
         full_dict = OrderedDict()
         full_dict.update(state_dict)
         full_dict.update(rgb_dict)
-        full_dict.update(segmentation_dict)
+        #full_dict.update(segmentation_dict)
         full_dict.update(depth_dict)
         full_dict.update(normals_dict)
         full_dict.update(normals_png_dict)

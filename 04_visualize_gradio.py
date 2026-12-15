@@ -20,13 +20,31 @@ import matplotlib.pyplot as plt
 from reader import Reader
 import glob
 import os
+from pathlib import Path
+
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+replay_root = SCRIPT_DIR.parent / "data"
+
+paths = [
+    # uniform lighting data path
+    replay_root / "replay_pinhole_90deg-payload" / "replay_pinhole_90deg-payload",
+    
+    # uneven lighting path path
+    replay_root / "replay_pinhole_spotlight_90deg-payload"  / "replay_pinhole_spotlight_90deg-payload"
+]
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
     "--input_dir",
     type=str,
-    default=r"C:\Users\david\Desktop\Uni-Cor\TESI\STEPS\STEP1_IsaacSim_MGSDG\data\replay_pinhole_90deg-payload\replay_pinhole_90deg-payload"
+
+    # index 0 => uniform lighting data visualization
+    # index 1 => neven lighting path path
+    default=paths[0].as_posix()
 )
+
 args = parser.parse_args()
 
 directory = os.path.expanduser(args.input_dir)
